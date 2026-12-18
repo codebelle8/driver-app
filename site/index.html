@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>車寄せナビ｜プロドライバーのための車寄せ・エントランス案内</title>
-<meta name="description" content="車寄せナビはプロドライバーに寄り添った車寄せやエントランスの案内をナビの案内を正確に導くお手伝いをします。">
+<title>車寄せナビ｜ホテルの車寄せの場所と入り方をドライバーに案内</title>
+<meta name="description" content="ホテルなどの車寄せの場所と入り方を、タクシー・ハイヤーのドライバーに案内するアプリです。東京23区と浦安のホテルを中心に掲載。「経路」を押すと、車寄せを目的地にして地図アプリが開きます。インストール不要。">
 <meta name="theme-color" content="#0B192F">
 <!--
   検索に載せる（2026-11-24、docs/19-seo.md の4段目）。それまでは作業中として、ここと
@@ -13,8 +13,8 @@
 -->
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="車寄せナビ｜プロドライバーのための車寄せ・エントランス案内">
-<meta property="og:description" content="車寄せナビはプロドライバーに寄り添った車寄せやエントランスの案内をナビの案内を正確に導くお手伝いをします。">
+<meta property="og:title" content="車寄せナビ｜ホテルの車寄せの場所と入り方をドライバーに案内">
+<meta property="og:description" content="ホテルなどの車寄せの場所と入り方を、タクシー・ハイヤーのドライバーに案内するアプリです。東京23区と浦安のホテルを中心に掲載。「経路」を押すと、車寄せを目的地にして地図アプリが開きます。インストール不要。">
 <!-- 共有の画像は、住所から始まる形でないと SNS や LINE が読まない。公開先が変わったら直す -->
 <meta property="og:url" content="https://kurumayosenavi.com/">
 <meta property="og:image" content="https://kurumayosenavi.com/assets/og.jpg">
@@ -60,7 +60,7 @@
       "@id": "https://kurumayosenavi.com/#app",
       "name": "車寄せナビ",
       "url": "https://app.kurumayosenavi.com/",
-      "description": "プロドライバーのための車寄せ・エントランス案内アプリ。施設の車寄せや入口の場所、入り方を案内し、Google マップなどのナビへ目的地を渡します。",
+      "description": "ホテルなどの車寄せの場所と入り方を、タクシー・ハイヤーなどのプロドライバーに案内するアプリ。車寄せの位置を目的地にして、Google マップなどの地図アプリを開きます。",
       "applicationCategory": "TravelApplication",
       "operatingSystem": "iOS, Android（ブラウザで動作）",
       "inLanguage": "ja",
@@ -215,13 +215,18 @@
       <span class="hero__wordmark"><img src="assets/brand/wordmark.png" alt="車寄せナビ Driver Entrance Navi" width="319" height="160"></span>
     </h1>
 
-    <!-- 発注元からいただいた文面（2026-09-19）。そのまま載せています -->
+    <!--
+      検索される言葉（ホテルの車寄せ・タクシー・ハイヤー・入り方）が
+      自然に入るように見直した（2026-12-18、docs/19-seo.md）。囲みの1行は20字まで
+      （長くすると、幅 1440 あたりで右のキューブに掛かる）。
+      変えたら tools/test-site.mjs の HERO_TEXT も直す
+    -->
     <div class="hero__copy">
       <p class="hero__question reveal">
-        ナビアプリによる車寄せやエントランスの位置情報が<br class="br-wide">実際の送迎先とずれている事があり、<br class="br-wide">お客様からお𠮟りを受けてしまったり<br class="br-wide">送迎時間が長く成ったりする事がありませんか？
+        ナビアプリの案内先が、ホテルの車寄せや<br class="br-wide">エントランスの位置とずれていて、<br class="br-wide">お客様からお𠮟りを受けてしまったり、<br class="br-wide">送迎に時間がかかったりすることはありませんか？
       </p>
       <p class="hero__answer reveal">
-        <strong>車寄せナビ</strong>はプロドライバーに寄り添った<br class="br-wide">車寄せやエントランスの案内をナビの案内を<br class="br-wide">正確に導くお手伝いをします。
+        <strong>車寄せナビ</strong>は、タクシーやハイヤーの<br class="br-wide">プロドライバーに寄り添い、車寄せの場所と<br class="br-wide">入り方を案内して、送迎をお手伝いします。
       </p>
     </div>
 
@@ -267,15 +272,15 @@
         <h2 class="section-title" id="about-title">
           ナビの目的地と、<br>本当の車寄せは、<br class="br-narrow">違うことがある。
         </h2>
-        <p class="message__lead">ナビが案内するのは、建物の住所です。けれど車を着けられる場所は、裏手や地下、2階にあることも少なくありません。車寄せナビは、<strong>実際に車を着けられる場所</strong>と、<strong>そこへの入り方</strong>をお伝えします。</p>
+        <p class="message__lead">ナビが案内するのは、建物の住所です。けれどホテルの車寄せは、裏手や地下、2階にあることも少なくありません。車寄せナビは、タクシーやハイヤーのドライバーに、<strong>実際に車を着けられる場所</strong>と、<strong>そこへの入り方</strong>をお伝えします。</p>
       </div>
     </div>
 
     <ul class="pains" data-anime="fade-right">
       <li class="pain">
         <span class="pain__icon pain__icon--pin" aria-hidden="true"></span>
-        <h3>案内先が、送迎先とずれている</h3>
-        <p>ナビが示すのは建物の住所。車を着けられる場所は、裏手や地下、2階にあることも少なくありません。</p>
+        <h3>案内先が、車寄せとずれている</h3>
+        <p>ナビの目的地に着いても、そこに車寄せがあるとは限りません。正面玄関のつもりが、通りの反対側ということもあります。</p>
       </li>
       <li class="pain">
         <span class="pain__icon pain__icon--clock" aria-hidden="true"></span>
@@ -289,7 +294,7 @@
       </li>
     </ul>
 
-    <!-- 実例。発注元の文面にある「ずれ」を、実際の施設で示す -->
+    <!-- 実例。最初の画面の文にある「ずれ」を、実際の施設で示す -->
     <div class="case" data-anime="fade-right">
       <div class="case__text">
         <p class="case__label">たとえば</p>
@@ -490,11 +495,13 @@
   <div class="wrap wrap--narrow area__body">
     <p class="eyebrow" data-reveal>AREA</p>
     <h2 class="section-title section-title--center split" id="area-title">
-      東京都内外の<br><span class="count" data-facility-count>224</span>施設から。
+      東京都内外の<br><span class="count" data-facility-count>227</span>施設から。
     </h2>
     <!-- 施設数（data-facility-count）は、開いたときにアプリと同じデータベースから読む（main.js）。
          ここに書いた数は、読めなかったときに出る -->
-    <p class="area__note">対応する施設は、順に増やしています。</p>
+    <!-- 地域は、公開中のホテルの多い順（2026-12-18 で 港区50・千代田区26・浦安市25・中央区19・新宿区13、
+         ほか東京23区の10区と横浜市）。広げたら直す。FAQ の「どの地域に…」と、頭の説明文も同じ -->
+    <p class="area__note">港区・千代田区・中央区・新宿区などの東京23区と、千葉県浦安市のホテルを中心に、車寄せの場所を載せています。入り方の文章は、確かめた施設から順に載せています。</p>
 
     <!--
       提供を始めている種類と、まだの種類を色分けする（発注元のご回答 2026-10-13）。
@@ -582,7 +589,7 @@
       </details>
       <details class="qa">
         <summary>どの地域に対応していますか？</summary>
-        <p>現在、東京都内外の<span data-facility-count>224</span>施設に対応しています。対応する施設は順に増やしています。</p>
+        <p>現在、東京都内外の<span data-facility-count>227</span>施設に対応しています。東京23区と千葉県浦安市のホテルが中心です。対応する施設は順に増やしています。</p>
       </details>
       <details class="qa">
         <summary>電波が届かない場所でも使えますか？</summary>

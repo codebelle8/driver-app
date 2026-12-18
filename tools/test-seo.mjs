@@ -23,7 +23,8 @@
  *              （アプリと紹介サイトの両方。2026-11-24〜）
  *
  * **紹介サイト**
- *   頭の情報 … 正規の住所／schema.org が正しい JSON で、運営者・サイト・アプリ・よくある
+ *   頭の情報 … 説明に探される言葉が入り、長すぎない。共有の題・説明も同じ／
+ *              正規の住所／schema.org が正しい JSON で、運営者・サイト・アプリ・よくある
  *              ご質問の4つがそろう。運営者の住所とアプリの料金は書かない
  *   ご質問   … schema.org に書いたご質問と答えが、画面に出ている文と一字一句同じ。
  *              施設数が入る「どの地域に…」は入れない
@@ -40,7 +41,9 @@ const REMOTE = !/localhost|127\.0\.0\.1/.test(APP);
 const SITE_REMOTE = !/localhost|127\.0\.0\.1/.test(SITE);
 const APP_URL = 'https://app.kurumayosenavi.com/';
 const SITE_URL = 'https://kurumayosenavi.com/';
-const SITE_TITLE = '車寄せナビ｜プロドライバーのための車寄せ・エントランス案内';
+const SITE_TITLE = '車寄せナビ｜ホテルの車寄せの場所と入り方をドライバーに案内';
+/** 紹介サイトの説明に入れる言葉（この言葉で探す人に届けたい。docs/19-seo.md） */
+const SITE_WORDS = ['ホテル', '車寄せ', '入り方', 'タクシー', 'ハイヤー'];
 
 let pass = 0;
 const failures = [];
@@ -188,6 +191,17 @@ try {
   const siteHtml = await siteRes.text();
   check('トップが開く（200）', siteRes.status === 200, String(siteRes.status));
   check('題は紹介サイトのもの（アプリと分けている）', attr(siteHtml, /<title>([^<]*)<\/title>/) === SITE_TITLE);
+  const siteDesc = meta(siteHtml, 'name', 'description');
+  const missing = SITE_WORDS.filter((w) => !siteDesc?.includes(w));
+  check(`説明に「${SITE_WORDS.join('・')}」が入っている`, missing.length === 0, missing.join('・'));
+  check('説明が長すぎない（120字まで）', !!siteDesc && siteDesc.length <= 120, `${siteDesc?.length}字`);
+  check('アプリと同じ説明ではない', !!siteDesc && siteDesc !== desc);
+  check('共有の題と説明も同じ', meta(siteHtml, 'property', 'og:title') === SITE_TITLE && meta(siteHtml, 'property', 'og:description') === siteDesc);
+  {
+    const body = siteHtml.slice(siteHtml.indexOf('<main>')).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
+    const absent = SITE_WORDS.filter((w) => !body.includes(w));
+    check('同じ言葉が、本文にも入っている（頭だけに書かない）', absent.length === 0, absent.join('・'));
+  }
   check('正規の住所がトップ', attr(siteHtml, /<link rel="canonical" href="([^"]*)"/) === SITE_URL);
 
   const siteLdRaw = attr(siteHtml, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);

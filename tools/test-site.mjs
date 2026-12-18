@@ -14,7 +14,7 @@
  *   実例の端末 … 見えるまでは流さない／見えたら3本 → ロゴ → いまの画面／
  *              離れると最初に戻り、また見えるとはじめから／途中で離れると止まる／
  *              自動再生を断られても、動画が壊れていても、画面が出る
- *   文面     … 発注元の文面が、そのまま載っている
+ *   文面     … 最初の画面の文が、そのまま載っている
  *   リンク   … 「アプリを開く」がすべて同じ住所／ページ内の飛び先がある
  *   崩れ     … 5つの幅で横にはみ出さない／画像がすべて読める
  *   操作     … 横送り（左へ流れ続ける・切れ目なくつながる・矢印・触ると止まる）／
@@ -42,10 +42,10 @@ import { connect } from './lib/member.mjs';
 const BASE = (process.argv[2] ?? 'http://localhost:4300/').replace(/\/?$/, '/');
 const APP_URL = 'https://app.kurumayosenavi.com/';
 
-/** 発注元からいただいた文面（2026-09-19）。**画面に出た文字と突き合わせる。** */
-const CLIENT_TEXT = [
-  'ナビアプリによる車寄せやエントランスの位置情報が実際の送迎先とずれている事があり、お客様からお𠮟りを受けてしまったり送迎時間が長く成ったりする事がありませんか？',
-  '車寄せナビはプロドライバーに寄り添った車寄せやエントランスの案内をナビの案内を正確に導くお手伝いをします。',
+/** 最初の画面の文（kara さんのもの。2026-12-18 に見直した）。**画面に出た文字と突き合わせる。** */
+const HERO_TEXT = [
+  'ナビアプリの案内先が、ホテルの車寄せやエントランスの位置とずれていて、お客様からお𠮟りを受けてしまったり、送迎に時間がかかったりすることはありませんか？',
+  '車寄せナビは、タクシーやハイヤーのプロドライバーに寄り添い、車寄せの場所と入り方を案内して、送迎をお手伝いします。',
 ];
 
 let pass = 0;
@@ -463,6 +463,9 @@ async function checkLines(page, label) {
     const lines = [...document.querySelectorAll('.ln')].filter((ln) => ln.getClientRects().length);
     const tall = lines.filter((ln) => ln.getBoundingClientRect().height > parseFloat(getComputedStyle(ln).lineHeight) * 1.5);
     const src = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+    /* 施設数は開いたときに読み直す（main.js）ので、元の HTML の数と違ってよい。いまの数にそろえて比べる */
+    const now = document.querySelector('[data-facility-count]')?.textContent;
+    for (const el of src.querySelectorAll('[data-facility-count]')) el.textContent = now;
     const path = (el) => {
       const steps = [];
       for (let n = el; n && n !== document.body; n = n.parentElement) {
@@ -1002,8 +1005,8 @@ try {
     await page.waitForTimeout(1500);
 
     const heroText = (await page.locator('.hero__copy').innerText()).replace(/\s+/g, '');
-    for (const [i, t] of CLIENT_TEXT.entries()) {
-      check(`発注元の文面 ${i + 1} が、そのまま載っている`, heroText.includes(t), heroText.slice(0, 160));
+    for (const [i, t] of HERO_TEXT.entries()) {
+      check(`最初の画面の文 ${i + 1} が、そのまま載っている`, heroText.includes(t), heroText.slice(0, 160));
     }
     check('「𠮟」が別の字に置き換わっていない', heroText.includes('𠮟'));
 
@@ -1372,7 +1375,7 @@ try {
     checkTagline(frames, label);
     checkTyping(frames, label);
     const sr = await page.evaluate(() => document.querySelector('.hero__question .visually-hidden')?.textContent);
-    check(`${label}：読み上げでは、問いかけが1文として読まれる`, sr === CLIENT_TEXT[0], sr);
+    check(`${label}：読み上げでは、問いかけが1文として読まれる`, sr === HERO_TEXT[0], sr);
 
     if (viewport.width > 800) {
       await checkCursor(page, label);
