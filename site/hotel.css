@@ -61,7 +61,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   答え（どの階に着けるか）
+   答え（どこに着けるか）
    --------------------------------------------------------------------------- */
 
 .ht-answer {
@@ -91,15 +91,15 @@
   margin: 0;
 }
 
-.ht-levels {
+.ht-figure {
   margin: 0;
 }
-.ht-levels__svg {
+.ht-figure__svg {
   display: block;
   width: 100%;
   height: auto;
 }
-.ht-levels figcaption {
+.ht-figure figcaption {
   margin-top: 8px;
   color: var(--muted);
   font-size: 12.5px;
@@ -148,6 +148,16 @@
 .ht-floor__no--go,
 .ht-floor__name--go {
   fill: var(--white);
+}
+/* 建物の手前と奥の図 */
+.ht-floor__sub,
+.ht-street__name {
+  fill: var(--white);
+  font-size: 20.5px;
+  letter-spacing: 0.02em;
+}
+.ht-street {
+  fill: var(--navy);
 }
 .ht-pin {
   fill: var(--amber);
@@ -238,6 +248,60 @@
   margin: 4px 0 0;
 }
 
+/* 車寄せが2か所以上のとき。記号（A・B）は、図とアプリの目印と同じ */
+.ht-entrance + .ht-entrance {
+  margin-top: 34px;
+}
+.ht-entrance h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.6;
+}
+.ht-entrance__code {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--green);
+  color: var(--white);
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1;
+}
+.ht-entrance > p {
+  margin: 10px 0 0;
+}
+.ht-routes {
+  margin: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+.ht-routes > div {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ht-routes dt {
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 16px;
+}
+.ht-routes dd {
+  margin: 4px 0 0;
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
+}
+.ht-entrance ~ .ht-quote {
+  margin-top: 34px;
+}
+
 .ht-quote {
   margin-top: 4px;
   padding: 18px 22px 20px;
@@ -260,6 +324,22 @@
 }
 .ht-quote blockquote p {
   margin: 0;
+}
+/* 文章が長いときは、ふつうの文の大きさで読ませる */
+.ht-quote--long blockquote {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.9;
+}
+.ht-quote--long blockquote p + p {
+  margin-top: 6px;
+}
+.ht-quote__entry {
+  margin: 14px 0 0;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 16px;
 }
 
 .ht-body .lg-table {

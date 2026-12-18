@@ -94,9 +94,16 @@ try {
     const quotes = await page.locator('.ht-quote blockquote').evaluateAll((els) => els.map((b) => [...b.querySelectorAll('p')].map((p) => p.textContent).join('\n')));
     check(
       '入り方の文章が、いまのデータベースと一字一句同じ',
-      entries.length > 0 && JSON.stringify(quotes) === JSON.stringify(entries.map((e) => e.approach_text.split(/\n+/).join('\n'))),
+      entries.length > 0 && JSON.stringify(quotes) === JSON.stringify(entries.map((e) => e.approach_text.split(/[\r\n]+/).join('\n'))),
       JSON.stringify(quotes),
     );
+    if (entries.length > 1) {
+      const codes = entries.map((e) => e.code).join();
+      const shown = async (sel) => (await page.locator(sel).allInnerTexts()).map((t) => t.trim()[0]).join();
+      check('車寄せが2か所以上なら、記号がアプリの目印と同じで、説明・図・文章の3つにそろう',
+        (await shown('.ht-entrance__code')) === codes && (await shown('.ht-quote__entry')) === codes &&
+          (await page.locator('.ht-figure__svg .ht-floor__no--go').evaluateAll((ts) => ts.map((x) => x.textContent).sort().join())) === codes, codes);
+    }
     check('「現地調査前です」のままではない', !html.includes('現地調査前'));
     check('公式サイトで確かめた日と、そのリンク', text.includes('公式サイト') && def.sources.every(([, u]) => html.includes(`href="${u}"`)) && /\d{4}年\d{1,2}月\d{1,2}日に、ホテルの公式サイト/.test(text));
     check('ホテルが運営するページではない、と断っている', text.includes('ホテルが運営するものではありません'));
@@ -142,7 +149,7 @@ try {
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 800 });
       const m = await page.evaluate(() => {
-        const svg = document.querySelector('.ht-levels__svg');
+        const svg = document.querySelector('.ht-figure__svg');
         const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
         const texts = [...svg.querySelectorAll('text')];
         const box = svg.getBoundingClientRect();

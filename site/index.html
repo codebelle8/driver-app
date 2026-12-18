@@ -504,6 +504,15 @@
     <!-- 地域は、公開中のホテルの多い順（2026-12-18 で 港区50・千代田区26・浦安市25・中央区19・新宿区13、
          ほか東京23区の10区と横浜市）。広げたら直す。FAQ の「どの地域に…」と、頭の説明文も同じ -->
     <p class="area__note">港区・千代田区・中央区・新宿区などの東京23区と、千葉県浦安市のホテルを中心に、車寄せの場所を載せています。入り方の文章は、確かめた施設から順に載せています。</p>
+    <!-- hotels:start（tools/build-hotel-pages.mjs が書く。手で直さない） -->
+    <nav class="area__hotels" aria-labelledby="area-hotels">
+      <p id="area-hotels">車寄せの入り方を、ページで読めるホテル</p>
+      <ul>
+        <li><a href="/hotels/imperial-hotel-tokyo">帝国ホテル東京の車寄せ</a></li>
+        <li><a href="/hotels/urayasu-brighton-hotel">浦安ブライトンホテルの車寄せ</a></li>
+      </ul>
+    </nav>
+    <!-- hotels:end -->
 
     <!--
       提供を始めている種類と、まだの種類を色分けする（発注元のご回答 2026-10-13）。

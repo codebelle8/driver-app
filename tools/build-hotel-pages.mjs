@@ -5,6 +5,7 @@
  *
  *   site/hotels/<slug>.html   https://kurumayosenavi.com/hotels/<slug>
  *   site/sitemap.xml          ホテルのページの行（hotels:start 〜 hotels:end）だけを書き直す
+ *   site/index.html           対応エリアの、ホテルのページの一覧（同じ印の間）だけを書き直す
  *
  * 「〇〇ホテル 車寄せ」で探した人に、答えを先に見せるページ。地図・経路・写真・注意事項は
  * アプリの中だけにして、ページからアプリのその施設へ案内する。
@@ -41,9 +42,17 @@ const jaDate = (iso) => {
 /** データベースの時刻（世界標準時）を、日本の日付に */
 const jstDay = (ts) => new Date(new Date(ts).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 
+/** 入り方の文章を、行ごとに（管理画面で打った改行は \r\n） */
+const lines = (text) => text.split(/[\r\n]+/).filter((l) => l.trim());
+
 /* ------------------------------------------------------------------------- */
-/* 階の図                                                                    */
+/* 図                                                                        */
 /* ------------------------------------------------------------------------- */
+
+const pin = (x, y) => `<g transform="translate(${x} ${y})">
+          <path class="ht-pin" d="M14 0C6.3 0 0 6.1 0 13.7 0 23.4 11.7 35.5 12.9 36.7a1.6 1.6 0 0 0 2.2 0C16.3 35.5 28 23.4 28 13.7 28 6.1 21.7 0 14 0Z"/>
+          <circle class="ht-pin__hole" cx="14" cy="13.6" r="5.2"/>
+        </g>`;
 
 /**
  * 道路から、どの階へ着けるかを示す断面の図。文字は読み上げにも届くよう、同じことを本文にも書く。
@@ -53,7 +62,7 @@ const jstDay = (ts) => new Date(new Date(ts).getTime() + 9 * 3600_000).toISOStri
 function levelsSvg(levels) {
   if (levels.length !== 2 || !levels[0].go || levels[1].go) throw new Error('階の図は、上の階へ上がる形だけ');
   const [up, low] = levels;
-  return `<svg class="ht-levels__svg" viewBox="0 0 400 214" aria-hidden="true" focusable="false">
+  return `<svg class="ht-figure__svg" viewBox="0 0 400 214" aria-hidden="true" focusable="false">
         <path class="ht-ground" d="M0 190H400"/>
         <path class="ht-road" d="M0 181H52C92 181 104 93 150 93H214"/>
         <path class="ht-road-line" d="M0 181H52C92 181 104 93 150 93H214"/>
@@ -63,11 +72,69 @@ function levelsSvg(levels) {
         <rect class="ht-floor" x="200" y="110" width="188" height="80" rx="10"/>
         <text class="ht-floor__no" x="222" y="164">${esc(low.floor)}</text>
         <text class="ht-floor__name" x="280" y="158">${esc(low.name)}</text>
-        <g transform="translate(158 44)">
-          <path class="ht-pin" d="M14 0C6.3 0 0 6.1 0 13.7 0 23.4 11.7 35.5 12.9 36.7a1.6 1.6 0 0 0 2.2 0C16.3 35.5 28 23.4 28 13.7 28 6.1 21.7 0 14 0Z"/>
-          <circle class="ht-pin__hole" cx="14" cy="13.6" r="5.2"/>
-        </g>
+        ${pin(158, 44)}
       </svg>`;
+}
+
+/**
+ * 通りに面した車寄せと、建物の奥の車寄せ。下が通り、上が奥。奥へは建物の脇を回る。
+ * これも地図ではない（道の形・向き・距離は表さない）。
+ */
+function frontBackSvg({ road, front, building, back }) {
+  const box = (y, e) => `<rect class="ht-floor ht-floor--go" x="10" y="${y}" width="304" height="66" rx="10"/>
+        <text class="ht-floor__no ht-floor__no--go" x="30" y="${y + 47}">${esc(e.code)}</text>
+        <text class="ht-floor__name ht-floor__name--go" x="72" y="${y + 28}">${esc(e.name)}</text>
+        <text class="ht-floor__sub" x="72" y="${y + 54}">${esc(e.sub)}</text>
+        ${pin(268, y + 14)}`;
+  return `<svg class="ht-figure__svg" viewBox="0 0 400 262" aria-hidden="true" focusable="false">
+        <path class="ht-road" d="M164 240V200M358 240V56Q358 42 344 42H306"/>
+        <path class="ht-road-line" d="M358 222V56Q358 42 344 42H306"/>
+        ${box(9, back)}
+        <rect class="ht-floor" x="10" y="83" width="304" height="50" rx="10"/>
+        <text class="ht-floor__name" x="162" y="115" text-anchor="middle">${esc(building)}</text>
+        ${box(141, front)}
+        <rect class="ht-street" x="0" y="222" width="400" height="38"/>
+        <text class="ht-street__name" x="14" y="248">${esc(road)}</text>
+        <path class="ht-road-line" d="M${28 + road.length * 21} 241H400"/>
+      </svg>`;
+}
+
+const figure = (def) =>
+  def.frontBack
+    ? { svg: frontBackSvg(def.frontBack), caption: '2つの車寄せの、手前と奥の関係を表した図です。道の形や向き、距離は表していません。' }
+    : { svg: levelsSvg(def.levels), caption: '階のちがいを表した図です。道の形や向きは表していません。' };
+
+/* ------------------------------------------------------------------------- */
+/* 入り方                                                                    */
+/* ------------------------------------------------------------------------- */
+
+const stepsHtml = (steps) => `<ol class="ht-steps">
+${steps.map((s) => `        <li>\n          <h3>${esc(s.title)}</h3>\n          <p>${esc(s.text)}</p>\n        </li>`).join('\n')}
+      </ol>`;
+
+const entrancesHtml = (entrances) =>
+  entrances
+    .map(
+      (e) => `<div class="ht-entrance">
+        <h3><span class="ht-entrance__code">${esc(e.code)}</span>${esc(e.name)}</h3>
+        <p>${esc(e.who)}</p>
+        <dl class="ht-routes">
+${e.routes.map((r) => `          <div>\n            <dt>${esc(r.from)}</dt>\n            <dd>${esc(r.text)}</dd>\n          </div>`).join('\n')}
+        </dl>
+      </div>`,
+    )
+    .join('\n      ');
+
+/** アプリに載せている文章を、そのまま。2か所以上なら、どの車寄せの文章かを添える */
+function quoteHtml(def, entries) {
+  const label = (e) => {
+    const at = def.entrances?.find((x) => x.code === e.code);
+    return at ? `        <p class="ht-quote__entry">${esc(`${at.code} ${at.name}`)}</p>\n` : '';
+  };
+  return `<div class="ht-quote${def.entrances ? ' ht-quote--long' : ''}">
+        <p class="ht-quote__label">アプリに載せている案内</p>
+${entries.map((e) => `${label(e)}        <blockquote>${lines(e.approach_text).map((l) => `<p>${esc(l)}</p>`).join('')}</blockquote>`).join('\n')}
+      </div>`;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -82,6 +149,7 @@ function page(def, f) {
   const { region, locality, street, postal } = def.address;
   const updated = f.entries.map((e) => jstDay(e.updated_at)).sort().at(-1);
   const roofs = f.entries.filter((e) => e.is_roofed !== null);
+  const fig = figure(def);
   const facts = [
     ['正式な名前', def.officialName],
     ['所在地', `${region}${locality}${street}`],
@@ -194,9 +262,9 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
         <h2 id="answer">${esc(def.answer)}</h2>
         <p>${esc(def.answerText)}</p>
       </div>
-      <figure class="ht-levels">
-      ${levelsSvg(def.levels)}
-        <figcaption>階のちがいを表した図です。道の形や向きは表していません。</figcaption>
+      <figure class="ht-figure">
+      ${fig.svg}
+        <figcaption>${esc(fig.caption)}</figcaption>
       </figure>
     </section>
   </div>
@@ -204,13 +272,8 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
   <div class="ht-body">
     <section aria-labelledby="steps">
       <h2 id="steps">車での入り方</h2>
-      <ol class="ht-steps">
-${def.steps.map((s) => `        <li>\n          <h3>${esc(s.title)}</h3>\n          <p>${esc(s.text)}</p>\n        </li>`).join('\n')}
-      </ol>
-      <div class="ht-quote">
-        <p class="ht-quote__label">アプリに載せている案内</p>
-${f.entries.map((e) => `        <blockquote>${e.approach_text.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('')}</blockquote>`).join('\n')}
-      </div>
+      ${def.entrances ? entrancesHtml(def.entrances) : stepsHtml(def.steps)}
+      ${quoteHtml(def, f.entries)}
     </section>
 
     <section aria-labelledby="facts">
@@ -225,7 +288,11 @@ ${facts.map(([k, v]) => `          <tr><th scope="row">${esc(k)}</th><td>${esc(v
 
     <section class="ht-app" aria-labelledby="app">
       <h2 id="app">車寄せの位置と経路は、アプリで</h2>
-      <p>車を着ける場所に、地図の目印を立てています。「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。インストールは要りません。</p>
+      <p>${
+        f.entries.length > 1
+          ? `${f.entries.length}つの車寄せに、それぞれ地図の目印を立てています。行きたいほうを選んで「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。`
+          : '車を着ける場所に、地図の目印を立てています。「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。'
+      }インストールは要りません。</p>
       <a class="lg-pill ht-app__button" href="${APP_URL}facility/${f.id}">アプリで車寄せを見る<span class="lg-pill__arrow" aria-hidden="true"></span></a>
       <p class="ht-app__note">ご利用には会員登録が必要です。${f.others > 0 ? `${esc(locality)}のホテルは、このほかに${f.others}件を載せています。` : ''}</p>
     </section>
@@ -293,8 +360,12 @@ for (const def of HOTELS) {
     problems.push(`${def.code} ${row.name}: 入り方の文章が変わっている。説明を読み直して、site-hotels.mjs の approach を直す\n    いま: ${JSON.stringify(now)}`);
     continue;
   }
+  if (def.entrances ? def.entrances.map((e) => e.code).join() !== entries.map((e) => e.code).join() : entries.length !== 1) {
+    problems.push(`${def.code} ${row.name}: 車寄せの数か記号が、データベース（${entries.map((e) => e.code).join()}）と合わない`);
+    continue;
+  }
   const others = rows.filter((x) => x.city === row.city && x.code !== row.code).length;
-  pages.push({ def, html: page(def, { ...row, entries, others }) });
+  pages.push({ def, name: row.name, html: page(def, { ...row, entries, others }) });
 }
 if (problems.length) {
   console.error(problems.join('\n'));
@@ -305,16 +376,29 @@ if (problems.length) {
     writeFileSync(join(SITE, 'hotels', `${def.slug}.html`), html);
     console.log(`site/hotels/${def.slug}.html  ${def.officialName}`);
   }
-  const file = join(SITE, 'sitemap.xml');
-  const before = readFileSync(file, 'utf8');
-  const nl = before.includes('\r\n') ? '\r\n' : '\n';
-  const block = [
+  /** 印（hotels:start 〜 hotels:end）の間だけを書き直す */
+  const rewrite = (name, block) => {
+    const file = join(SITE, name);
+    const before = readFileSync(file, 'utf8');
+    const marked = /[ \t]*<!-- hotels:start[\s\S]*?hotels:end -->/;
+    if (!marked.test(before)) throw new Error(`site/${name} に、hotels:start 〜 hotels:end の印が無い`);
+    const after = before.replace(marked, () => block.join(before.includes('\r\n') ? '\r\n' : '\n'));
+    if (after !== before) writeFileSync(file, after);
+    console.log(`site/${name}  ホテルのページ ${pages.length}件`);
+  };
+  rewrite('sitemap.xml', [
     '  <!-- hotels:start（tools/build-hotel-pages.mjs が書く） -->',
     ...pages.flatMap(({ def }) => ['  <url>', `    <loc>${SITE_URL}/hotels/${def.slug}</loc>`, '  </url>']),
     '  <!-- hotels:end -->',
-  ].join(nl);
-  const marked = /[ \t]*<!-- hotels:start[\s\S]*?hotels:end -->/;
-  const after = marked.test(before) ? before.replace(marked, block) : before.replace('</urlset>', `${block}${nl}</urlset>`);
-  if (after !== before) writeFileSync(file, after);
-  console.log(`site/sitemap.xml  ホテルのページ ${pages.length}件`);
+  ]);
+  rewrite('index.html', [
+    '    <!-- hotels:start（tools/build-hotel-pages.mjs が書く。手で直さない） -->',
+    '    <nav class="area__hotels" aria-labelledby="area-hotels">',
+    '      <p id="area-hotels">車寄せの入り方を、ページで読めるホテル</p>',
+    '      <ul>',
+    ...pages.map(({ def, name }) => `        <li><a href="/hotels/${def.slug}">${esc(name)}の車寄せ</a></li>`),
+    '      </ul>',
+    '    </nav>',
+    '    <!-- hotels:end -->',
+  ]);
 }

@@ -262,6 +262,7 @@ kurumayosenavi.com へ転送している（Vercel の Domains で 308。中の�
 
 2026-12-18 に足した（`docs/19-seo.md` の7）。`hotels/*.html` は `node tools/build-hotel-pages.mjs` が作る。
 **手で直さない。** 中身は `tools/lib/site-hotels.mjs` と管理画面、見た目は `hotel.css`。
+`index.html` の対応エリアにある一覧（`hotels:start` 〜 `hotels:end`）も、同じ道具が書く。
 検査: `node tools/test-site-hotels.mjs`
 
 ## 配り直し
