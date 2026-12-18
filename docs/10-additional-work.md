@@ -1033,7 +1033,7 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
   * アプリの中でログアウトして入り直す方も、これまでどおり「探す」へ（ご報告 2026-09-11 の動きを保つ）
   * 検査：`test-login` に、施設の住所からのログイン・新規登録と、出て入り直したときの行き先を足した（手元 30 / 0）
 
-**公開はまだ。**
+公開: 2026-12-18（kara さんのご指示。本番 `test-login` 30 / 0）
 
 関連: `app/src/components/auth-form.tsx`, `app/src/components/auth-gate.tsx`, `tools/test-login.mjs`
 
@@ -1117,6 +1117,8 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
     上位の無料の月のあとから始めるようにした（`20261126000002_paid_start.sql`）
   * 検査：計算 **41件**（月の足し方は手元のデータベースと 852 通りの時刻で一致）、画面 **40件**、データベース **13件**を足した
     （全体 342 / 0）
+
+公開: 2026-12-18（アプリの画面だけ。kara さんのご指示。本番 `test-checkout-screen` 40 / 0）。データベースの2つの更新は、まだ当てていない
 
 関連: `app/src/app/checkout.tsx`, `app/src/lib/checkout.ts`, `app/src/lib/paid-open.ts`, `app/src/components/plan-prompt.tsx`,
 `supabase/migrations/20261126000002_paid_start.sql`, `tools/test-checkout.mjs`, `tools/test-checkout-screen.mjs`
