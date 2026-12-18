@@ -1037,6 +1037,8 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
   * 検査：`test-seo` に、説明と本文の両方に言葉が入っているかを足した。`test-site` は、施設数が増えるたびに
     落ちていたところを直した
 
+公開: 2026-12-18（kara さんのご指示）
+
 関連: `site/index.html`, `tools/test-seo.mjs`, `tools/test-site.mjs`
 
 ---
