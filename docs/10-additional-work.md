@@ -1038,6 +1038,8 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
       アプリの「共有」で送った住所でも同じ
     * HTL-0184 浦安ブライトンホテル：屋根の有無が未入力。よみがなの欄に漢字の名前が入っている
 
+公開: 2026-12-18（kara さんのご指示）
+
 関連: `tools/build-hotel-pages.mjs`, `tools/lib/site-hotels.mjs`, `site/hotel.css`, `tools/test-site-hotels.mjs`
 
 ---
