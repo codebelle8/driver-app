@@ -60,6 +60,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
     ロゴは再設定の画面の頭（アイコン）が引き継ぐ。
   */
   const [resetting, setResetting] = useState(false);
+  /*
+    この起動のあいだに、一度でも中へ入ったか（2026-12-18）。
+
+    施設の住所から開いた方はその施設へ、中で出て入り直す方は探す画面へ
+    渡す（auth-form の goOn）。出たあとの住所は expo-router が書き換える
+    （いまは /account）。その動きを当てにせず、ここで覚えておく。
+  */
+  const [beenIn, setBeenIn] = useState(false);
+  if (account && !recovering && !beenIn) setBeenIn(true);
 
   // 調べ終えるまでは、地の色だけ出しておく
   if (!ready && !recovering) return <View style={s.blank} />;
@@ -151,7 +160,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             余白だけで示していた。
           */}
           <View style={s.formCard}>
-            <AuthForm onModeChange={(m) => setResetting(m === 'reset')} />
+            <AuthForm returning={beenIn} onModeChange={(m) => setResetting(m === 'reset')} />
           </View>
         </View>
       </ScrollView>

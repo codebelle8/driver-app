@@ -10,7 +10,7 @@
  *   * 登録にはパスワードの確認欄を置く
  *   * 足りていなかったところ（停止・退会・他の端末からログアウト）
  *
- * 見るのは8点。
+ * 見るのは9点。
  *   1. ログインしていなければ、入口が出る
  *   2. 記憶する印を付けて入ると、次は両方入っている
  *   3. その状態で、押すだけで入れる
@@ -19,6 +19,8 @@
  *   6. 停止した方は、ログインしても中へ通さない
  *   7. 停止を解けば、そのまま使える
  *   8. 退会するとアカウントも顔写真も消える
+ *   9. 施設の住所から開いた方は、ログインでも新規登録でも、その施設に着く。
+ *      中で出て入り直す方は、施設の画面で出ても探す画面へ（2026-12-18）
  */
 import { chromium } from 'playwright';
 
@@ -52,8 +54,26 @@ const stillThere = async (email) => {
   return (j.users ?? []).some((u) => u.email === email);
 };
 
+/** 公開中のホテルを1つ。施設の住所から開く検査に使う。 */
+const findHotel = async () => {
+  const r = await fetch(
+    `${conn.url}/rest/v1/facilities?select=id,name&status=eq.published&code=like.HTL-*&order=code&limit=1`,
+    { headers: conn.svc },
+  );
+  const rows = await r.json();
+  if (!Array.isArray(rows) || !rows[0]) throw new Error(`ホテルを読めません: ${JSON.stringify(rows).slice(0, 160)}`);
+  return rows[0];
+};
+
+const findUser = async (email) => {
+  const r = await fetch(`${conn.url}/auth/v1/admin/users?per_page=200`, { headers: conn.svc });
+  const j = await r.json();
+  return (j.users ?? []).find((u) => u.email === email) ?? null;
+};
+
 let browser = null;
 let member = null;
+const NEWCOMER = `kn-link-${Date.now()}@example.com`;
 
 try {
   console.log(`起動時の入口の検査: ${BASE}\n`);
@@ -86,6 +106,77 @@ try {
   const first = await page.locator('body').innerText();
   check('ログインしていなければ入口が出る', first.includes('ようこそ'), first.slice(0, 70));
   check('記憶する印がある', (await rememberBox().count()) === 1);
+
+  // --- 9. 施設の住所から開く ----------------------------------------------------
+  /*
+    紹介サイトのホテルのページや、共有で受け取った住所から来た方。
+
+    以前は入ったあとに必ず探す画面へ渡しており、見に来た施設を探し直す
+    ことになっていた。入れ物は別にする（記憶の検査に影響させない）。
+  */
+  console.log('\n--- 施設の住所から開く ---');
+  {
+    const hotel = await findHotel();
+    const there = `/facility/${hotel.id}`;
+    const pathOf = (p) => new URL(p.url()).pathname;
+    const gate = (p) => p.getByLabel('メールアドレス').waitFor({ state: 'visible', timeout: 30000 });
+    /* 施設の名前は、施設の画面が読めてはじめて出る */
+    const shown = (p) =>
+      p.getByText(hotel.name, { exact: true }).first().waitFor({ state: 'visible', timeout: 30000 })
+        .then(() => true, () => false);
+    const visit = async (p) => {
+      await p.goto(`${BASE}${there}`, { waitUntil: 'networkidle' });
+      await skipIntro(p);
+      await gate(p);
+    };
+
+    const a = await browser.newContext({ locale: 'ja-JP', viewport: { width: 420, height: 900 } });
+    const p = await a.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    await visit(p);
+    check('ログインしていなければ、施設の住所でも入口が出る', pathOf(p) === there, p.url());
+    await p.getByLabel('メールアドレス').fill(member.email);
+    await p.getByLabel('パスワード', { exact: true }).fill(member.password);
+    await p.getByRole('button', { name: 'ログイン' }).last().click();
+    const sawIt = await shown(p);
+    /* 着いたあとで、よそへ渡されないことも見る */
+    await p.waitForTimeout(4000);
+    check('ログインすると、その施設に着く', sawIt && pathOf(p) === there, p.url());
+
+    /*
+      施設の画面で出て、そのまま入り直す。行き先は探す画面。
+      出たあとの住所は見ない（expo-router が /account に書き換える）。
+    */
+    await p.getByRole('button', { name: 'アカウントのメニュー' }).first().click();
+    await p.getByText('ログアウト', { exact: true }).last().click();
+    await p.getByTestId('confirm-accept').click();
+    await gate(p);
+    await p.getByLabel('パスワード', { exact: true }).fill(member.password);
+    await p.getByRole('button', { name: 'ログイン' }).last().click();
+    await p.waitForURL((u) => u.pathname === '/', { timeout: 30000 }).catch(() => undefined);
+    check('中で出て入り直すと、探す画面へ', pathOf(p) === '/', p.url());
+    check('画面に誤りが出ない', errors.length === 0, errors.join(' / '));
+    await a.close();
+
+    /* はじめての方。検索から来る方の多くはこちら */
+    const b = await browser.newContext({ locale: 'ja-JP', viewport: { width: 420, height: 900 } });
+    const q = await b.newPage();
+    await visit(q);
+    await q.getByRole('tab', { name: '新規登録' }).click();
+    await q.getByLabel('パスワード（確認）').waitFor({ state: 'visible' });
+    await q.getByLabel('メールアドレス').fill(NEWCOMER);
+    await q.getByLabel('パスワード', { exact: true }).fill('kn-link-password-2026');
+    await q.getByLabel('パスワード（確認）').fill('kn-link-password-2026');
+    const consent = q.getByRole('checkbox', { name: '利用規約とプライバシーポリシーに同意する' });
+    if (await consent.count()) await consent.click();
+    await q.getByRole('button', { name: '登録する' }).click();
+    const sawNew = await shown(q);
+    await q.waitForTimeout(4000);
+    check('新規登録でも、その施設に着く', sawNew && pathOf(q) === there,
+      `${q.url()} ${(await q.locator('[role="alert"]').allInnerTexts()).join(' / ')}`);
+    await b.close();
+  }
 
   // --- 2〜3. 記憶して、押すだけで入る ------------------------------------------
   console.log('\n--- 記憶する ---');
@@ -270,6 +361,9 @@ try {
 } finally {
   console.log('\n--- 後片付け ---');
   check('検査で作った会員が残っていない', await removeMember(conn, member));
+  const newcomer = await findUser(NEWCOMER);
+  check('新規登録の検査で作った会員も残っていない',
+    newcomer ? await removeMember(conn, { userId: newcomer.id, email: NEWCOMER }) : true);
 
   if (browser) await browser.close();
   console.log(`\n合格 ${pass} / 不合格 ${failures.length}`);

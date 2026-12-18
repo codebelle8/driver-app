@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -118,8 +118,11 @@ function prefersReducedMotion(): boolean {
 }
 
 export function AuthForm({
+  returning = false,
   onModeChange,
 }: {
+  /** この起動のあいだに一度入って、出た方か。入ったあとの行き先を決めるのに使う */
+  returning?: boolean;
   /** 入口の画面が、再設定のあいだ「ようこそ」を下げるために使う */
   onModeChange?: (mode: Mode) => void;
 } = {}) {
@@ -135,11 +138,21 @@ export function AuthForm({
     画面から行うため、入り直すとアカウントの画面がそのまま出ていた。
     入り直した方の用事は施設を探すことで、自分の情報を見ることではない。
 
+    **施設の住所から開いた方は、その施設へ通す**（2026-12-18）。
+    紹介サイトのホテルのページや、共有で受け取った住所から来た方の
+    用事は、その施設を見ること。探す画面へ渡すと、探し直しになる。
+    動かさなければ、入口の裏で待っている元の画面がそのまま出る。
+    中で出た方（returning）は、これまでどおり探す画面へ渡す。
+
     replace にするのは、戻る操作で入口へ引き返さないようにするため。
     無料期間が切れている場合は、この先で設定へ回される（plan-gate）。
   */
   const router = useRouter();
-  const toSearch = () => router.replace('/');
+  const pathname = usePathname();
+  const goOn = () => {
+    if (!returning && pathname.startsWith('/facility/')) return;
+    router.replace('/');
+  };
 
   const [mode, setMode] = useState<Mode>('in');
   const [email, setEmail] = useState('');
@@ -255,7 +268,7 @@ export function AuthForm({
           notify(t.account.confirmTitle, t.account.resetSentBody);
         } else {
           notify(t.account.welcome);
-          toSearch();
+          goOn();
         }
         return;
       }
@@ -264,7 +277,7 @@ export function AuthForm({
       if (!r.ok) return setTrouble(r.problem);
       await remember(email, password, keep);
       notify(t.account.signedIn);
-      toSearch();
+      goOn();
     } finally {
       setBusy(false);
     }
@@ -285,7 +298,7 @@ export function AuthForm({
       setConfirm('');
       doneRecovering();
       notify(t.account.changed);
-      toSearch();
+      goOn();
     } finally {
       setBusy(false);
     }
