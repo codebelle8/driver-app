@@ -1041,7 +1041,7 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
     * 住所が「内幸町一丁目」まで（公式は 内幸町1-1-1）。よみがなの欄に漢字の名前が入っている
     * 内部メモに、検査で書いた「検査 1789374688543」が残っている（会員には見えない）
 
-**公開はまだ。**
+公開: 2026-12-18（kara さんのご指示）
 
 関連: `tools/lib/site-hotels.mjs`, `tools/build-hotel-pages.mjs`, `site/hotel.css`, `site/index.html`, `tools/test-site-hotels.mjs`
 
