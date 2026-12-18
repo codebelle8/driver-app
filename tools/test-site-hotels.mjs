@@ -100,9 +100,9 @@ try {
     if (entries.length > 1) {
       const codes = entries.map((e) => e.code).join();
       const shown = async (sel) => (await page.locator(sel).allInnerTexts()).map((t) => t.trim()[0]).join();
-      check('車寄せが2か所以上なら、記号がアプリの目印と同じで、説明・図・文章の3つにそろう',
+      check('目印が2つ以上なら、記号がアプリの目印と同じで、説明・図・文章の3つにそろう',
         (await shown('.ht-entrance__code')) === codes && (await shown('.ht-quote__entry')) === codes &&
-          (await page.locator('.ht-figure__svg .ht-floor__no--go').evaluateAll((ts) => ts.map((x) => x.textContent).sort().join())) === codes, codes);
+          (await page.locator('.ht-figure__svg [data-entry]').evaluateAll((ts) => ts.map((x) => x.textContent).sort().join())) === entries.map((e) => e.code).sort().join(), codes);
     }
     check('「現地調査前です」のままではない', !html.includes('現地調査前'));
     check('公式サイトで確かめた日と、そのリンク', text.includes('公式サイト') && def.sources.every(([, u]) => html.includes(`href="${u}"`)) && /\d{4}年\d{1,2}月\d{1,2}日に、ホテルの公式サイト/.test(text));
@@ -190,8 +190,15 @@ try {
       return out;
     });
     check('字と地の濃さの差が、すべて 4.5 以上', faint.length === 0, faint.join(' / '));
-    await page.evaluate(() => document.querySelectorAll('img').forEach((i) => (i.loading = 'eager')));
-    await page.waitForLoadState('networkidle');
+    /* 送らないと読まない画像（lazy）も読ませ、1枚ずつ読み終わるか失敗するまで待つ */
+    await page.evaluate(() =>
+      Promise.all(
+        [...document.images].map((i) => {
+          i.loading = 'eager';
+          return i.complete ? null : new Promise((done) => (i.onload = i.onerror = done));
+        }),
+      ),
+    );
     const broken = await page.locator('img').evaluateAll((imgs) => imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src));
     check('画像がすべて読める', broken.length === 0, broken.join(' '));
     check('画面に誤りが出ない', errors.length === 0, errors.join(' / '));

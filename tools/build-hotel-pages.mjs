@@ -42,6 +42,8 @@ const jaDate = (iso) => {
 /** データベースの時刻（世界標準時）を、日本の日付に */
 const jstDay = (ts) => new Date(new Date(ts).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 
+/** 見出しの折り返しを読点のところだけに（「地下／1階です。」のように折れない） */
+const phrases = (text) => text.split(/(?<=、)/).map((p) => `<span>${esc(p)}</span>`).join('');
 /** 入り方の文章を、行ごとに（管理画面で打った改行は \r\n） */
 const lines = (text) => text.split(/[\r\n]+/).filter((l) => l.trim());
 
@@ -82,7 +84,7 @@ function levelsSvg(levels) {
  */
 function frontBackSvg({ road, front, building, back }) {
   const box = (y, e) => `<rect class="ht-floor ht-floor--go" x="10" y="${y}" width="304" height="66" rx="10"/>
-        <text class="ht-floor__no ht-floor__no--go" x="30" y="${y + 47}">${esc(e.code)}</text>
+        <text class="ht-floor__no ht-floor__no--go" data-entry="${esc(e.code)}" x="30" y="${y + 47}">${esc(e.code)}</text>
         <text class="ht-floor__name ht-floor__name--go" x="72" y="${y + 28}">${esc(e.name)}</text>
         <text class="ht-floor__sub" x="72" y="${y + 54}">${esc(e.sub)}</text>
         ${pin(268, y + 14)}`;
@@ -99,10 +101,45 @@ function frontBackSvg({ road, front, building, back }) {
       </svg>`;
 }
 
-const figure = (def) =>
-  def.frontBack
-    ? { svg: frontBackSvg(def.frontBack), caption: '2つの車寄せの、手前と奥の関係を表した図です。道の形や向き、距離は表していません。' }
-    : { svg: levelsSvg(def.levels), caption: '階のちがいを表した図です。道の形や向きは表していません。' };
+/**
+ * 車寄せは地下に1か所で、下りる入口が2か所。左右の通りから、地下の同じ車寄せへ下りる断面の図。
+ * これも地図ではない（道の形・向き・距離は表さない）。
+ */
+function undergroundSvg({ left, right, building, stop }) {
+  const sign = (e, x, anchor) => `<rect class="ht-floor ht-floor--go" x="${anchor === 'end' ? x - 36 : x}" y="14" width="36" height="36" rx="8"/>
+        <text class="ht-entry-code" data-entry="${esc(e.code)}" x="${anchor === 'end' ? x - 18 : x + 18}" y="42" text-anchor="middle">${esc(e.code)}</text>
+        <text class="ht-road-name" x="${x}" y="82" text-anchor="${anchor}">${esc(e.road)}</text>`;
+  return `<svg class="ht-figure__svg" viewBox="0 0 400 238" aria-hidden="true" focusable="false">
+        <path class="ht-ground" d="M0 120H400"/>
+        <rect class="ht-floor" x="126" y="12" width="148" height="106" rx="10"/>
+        <text class="ht-floor__name" x="200" y="72" text-anchor="middle">${esc(building)}</text>
+        <path class="ht-road" d="M0 111H36C80 111 60 191 104 191H120M400 111H364C320 111 340 191 296 191H280"/>
+        <path class="ht-road-line" d="M0 111H36C80 111 60 191 104 191H108M400 111H364C320 111 340 191 296 191H292"/>
+        <rect class="ht-floor ht-floor--go" x="108" y="156" width="184" height="70" rx="10"/>
+        <text class="ht-floor__name ht-floor__name--go" x="128" y="186">${esc(stop.name)}</text>
+        <text class="ht-floor__sub" x="128" y="212">${esc(stop.sub)}</text>
+        ${pin(246, 172)}
+        ${sign(left, 8, 'start')}
+        ${sign(right, 384, 'end')}
+      </svg>`;
+}
+
+/** 図と、図の下に添える断り。`stops` は、アプリへの案内で目印を何と呼ぶか（2つ以上のとき） */
+function figure(def) {
+  if (def.frontBack)
+    return {
+      svg: frontBackSvg(def.frontBack),
+      caption: '2つの車寄せの、手前と奥の関係を表した図です。道の形や向き、距離は表していません。',
+      stops: '2つの車寄せ',
+    };
+  if (def.underground)
+    return {
+      svg: undergroundSvg(def.underground),
+      caption: '2か所の入口から、地下の車寄せへ下りることを表した図です。道の形や向き、距離は表していません。',
+      stops: '2か所の入口',
+    };
+  return { svg: levelsSvg(def.levels), caption: '階のちがいを表した図です。道の形や向きは表していません。' };
+}
 
 /* ------------------------------------------------------------------------- */
 /* 入り方                                                                    */
@@ -259,7 +296,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 
     <section class="ht-answer" aria-labelledby="answer">
       <div class="ht-answer__text">
-        <h2 id="answer">${esc(def.answer)}</h2>
+        <h2 id="answer">${phrases(def.answer)}</h2>
         <p>${esc(def.answerText)}</p>
       </div>
       <figure class="ht-figure">
@@ -290,7 +327,7 @@ ${facts.map(([k, v]) => `          <tr><th scope="row">${esc(k)}</th><td>${esc(v
       <h2 id="app">車寄せの位置と経路は、アプリで</h2>
       <p>${
         f.entries.length > 1
-          ? `${f.entries.length}つの車寄せに、それぞれ地図の目印を立てています。行きたいほうを選んで「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。`
+          ? `${fig.stops}に、それぞれ地図の目印を立てています。行きたいほうを選んで「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。`
           : '車を着ける場所に、地図の目印を立てています。「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。'
       }インストールは要りません。</p>
       <a class="lg-pill ht-app__button" href="${APP_URL}facility/${f.id}">アプリで車寄せを見る<span class="lg-pill__arrow" aria-hidden="true"></span></a>
@@ -361,10 +398,11 @@ for (const def of HOTELS) {
     continue;
   }
   if (def.entrances ? def.entrances.map((e) => e.code).join() !== entries.map((e) => e.code).join() : entries.length !== 1) {
-    problems.push(`${def.code} ${row.name}: 車寄せの数か記号が、データベース（${entries.map((e) => e.code).join()}）と合わない`);
+    problems.push(`${def.code} ${row.name}: 目印の数・記号・並びが、データベース（${entries.map((e) => e.code).join()}）と合わない`);
     continue;
   }
-  const others = rows.filter((x) => x.city === row.city && x.code !== row.code).length;
+  /* 区は公式サイトの住所で数える（管理画面の区が違っていることがある） */
+  const others = rows.filter((x) => x.city === def.address.locality && x.code !== row.code).length;
   pages.push({ def, name: row.name, html: page(def, { ...row, entries, others }) });
 }
 if (problems.length) {

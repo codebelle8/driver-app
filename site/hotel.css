@@ -87,6 +87,9 @@
   line-height: 1.5;
   letter-spacing: 0.04em;
 }
+.ht-answer h2 span {
+  display: inline-block;
+}
 .ht-answer p {
   margin: 0;
 }
@@ -148,6 +151,19 @@
 .ht-floor__no--go,
 .ht-floor__name--go {
   fill: var(--white);
+}
+/* 地下へ下りる図 */
+.ht-entry-code {
+  fill: var(--white);
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 28px;
+}
+.ht-road-name {
+  fill: var(--ink);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 20.5px;
 }
 /* 建物の手前と奥の図 */
 .ht-floor__sub,
@@ -248,7 +264,7 @@
   margin: 4px 0 0;
 }
 
-/* 車寄せが2か所以上のとき。記号（A・B）は、図とアプリの目印と同じ */
+/* 入口が2か所以上のとき。記号（A・B）は、図とアプリの目印と同じ */
 .ht-entrance + .ht-entrance {
   margin-top: 34px;
 }
