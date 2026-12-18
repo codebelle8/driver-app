@@ -172,6 +172,20 @@
   font-weight: 700;
   font-size: 36px;
 }
+/* ホテルの前の道へ、両側から入れる図 */
+.ht-arrow {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ht-way {
+  fill: var(--green);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 20.5px;
+}
 /* 建物の手前と奥の図 */
 .ht-floor__sub,
 .ht-street__name {
@@ -323,6 +337,13 @@
 }
 .ht-entrance ~ .ht-quote {
   margin-top: 34px;
+}
+/* 入口が1つで、来る向きごとに書くとき（見出しのすぐ下に表が来る） */
+.ht-body h2 + .ht-routes {
+  margin-top: 0;
+}
+.ht-routes + .ht-quote {
+  margin-top: 26px;
 }
 
 .ht-quote {

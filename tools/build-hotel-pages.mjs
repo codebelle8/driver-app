@@ -143,6 +143,27 @@ function dayNightSvg({ road, night, day }) {
       </svg>`;
 }
 
+/**
+ * ホテルの前の道へ、両側の通りから入れる形。来る向きで、車寄せが左右どちらになるかを矢印で示す。
+ * 上がホテルなので、左から来れば左側、右から来れば右側。これも地図ではない（道の形・距離は表さない）。
+ */
+function twoWaysSvg({ left, right, stop }) {
+  const way = (x, anchor, road, side) => `<text class="ht-road-name" x="${x}" y="192" text-anchor="${anchor}">${esc(road)}</text>
+        <text class="ht-way" x="${x}" y="220" text-anchor="${anchor}">${side}</text>`;
+  return `<svg class="ht-figure__svg" viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+        <rect class="ht-floor" x="90" y="10" width="220" height="46" rx="10"/>
+        <text class="ht-floor__name" x="200" y="40" text-anchor="middle">ホテル</text>
+        <rect class="ht-floor ht-floor--go" x="90" y="62" width="220" height="66" rx="10"/>
+        <text class="ht-floor__name ht-floor__name--go" x="110" y="90">${esc(stop.name)}</text>
+        <text class="ht-floor__sub" x="110" y="116">${esc(stop.sub)}</text>
+        ${pin(264, 76)}
+        <rect class="ht-street" x="0" y="136" width="400" height="28"/>
+        <path class="ht-arrow" d="M16 150H150M138 142L150 150L138 158M384 150H250M262 142L250 150L262 158"/>
+        ${way(16, 'start', left, '車寄せは左側')}
+        ${way(384, 'end', right, '車寄せは右側')}
+      </svg>`;
+}
+
 /** 図と、図の下に添える断り。`stops` は、アプリへの案内で目印を何と呼ぶか（2つ以上のとき） */
 function figure(def) {
   if (def.frontBack)
@@ -162,6 +183,11 @@ function figure(def) {
       svg: dayNightSvg(def.dayNight),
       caption: '昼と夜で、着ける階が変わることを表した図です。道の形や向き、距離は表していません。',
     };
+  if (def.twoWays)
+    return {
+      svg: twoWaysSvg(def.twoWays),
+      caption: '来る向きで、車寄せが左右どちらになるかを表した図です。道の形や距離は表していません。',
+    };
   return { svg: levelsSvg(def.levels), caption: '階のちがいを表した図です。道の形や向きは表していません。' };
 }
 
@@ -173,15 +199,18 @@ const stepsHtml = (steps) => `<ol class="ht-steps">
 ${steps.map((s) => `        <li>\n          <h3>${esc(s.title)}</h3>\n          <p>${esc(s.text)}</p>\n        </li>`).join('\n')}
       </ol>`;
 
+/** 来る向きごとの入り方 */
+const routesHtml = (routes, pad = '') => `<dl class="ht-routes">
+${routes.map((r) => `${pad}        <div>\n${pad}          <dt>${esc(r.from)}</dt>\n${pad}          <dd>${esc(r.text)}</dd>\n${pad}        </div>`).join('\n')}
+${pad}      </dl>`;
+
 const entrancesHtml = (entrances) =>
   entrances
     .map(
       (e) => `<div class="ht-entrance">
         <h3><span class="ht-entrance__code">${esc(e.code)}</span>${esc(e.name)}</h3>
         <p>${esc(e.who)}</p>
-        <dl class="ht-routes">
-${e.routes.map((r) => `          <div>\n            <dt>${esc(r.from)}</dt>\n            <dd>${esc(r.text)}</dd>\n          </div>`).join('\n')}
-        </dl>
+        ${routesHtml(e.routes, '  ')}
       </div>`,
     )
     .join('\n      ');
@@ -336,7 +365,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
   <div class="ht-body">
     <section aria-labelledby="steps">
       <h2 id="steps">車での入り方</h2>
-      ${def.entrances ? entrancesHtml(def.entrances) : stepsHtml(def.steps)}
+      ${def.entrances ? entrancesHtml(def.entrances) : def.routes ? routesHtml(def.routes) : stepsHtml(def.steps)}
       ${quoteHtml(def, f.entries)}
     </section>
 
