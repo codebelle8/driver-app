@@ -28,12 +28,15 @@
  *              ご質問の4つがそろう。運営者の住所とアプリの料金は書かない
  *   ご質問   … schema.org に書いたご質問と答えが、画面に出ている文と一字一句同じ。
  *              施設数が入る「どの地域に…」は入れない
- *   一覧     … sitemap.xml の3ページ（トップ・利用規約・プライバシーポリシー）がすべて開き、
+ *   一覧     … sitemap.xml の3ページ（トップ・利用規約・プライバシーポリシー）と、ホテルごとの
+ *              ページ（tools/lib/site-hotels.mjs。2026-12-18〜）がすべて開き、
  *              特商法の表記（/law）は載せない／robots.txt が読みに来るのを止めず、一覧を指す
  *   載せる範囲 … トップ・利用規約・プライバシーポリシーは検索に載せる。/law は、ご住所が
  *              載っているため載せない（ページの指定と、公開先では配信側の見出し。2026-11-24〜）
  */
 import { chromium } from 'playwright';
+
+import { HOTELS } from './lib/site-hotels.mjs';
 
 const APP = (process.argv[2] ?? 'http://localhost:4291').replace(/\/$/, '');
 const SITE = (process.argv[3] ?? 'http://localhost:4300').replace(/\/$/, '');
@@ -254,9 +257,9 @@ try {
   const siteMapText = await siteMap.text();
   const siteLocs = [...siteMapText.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   check(
-    'sitemap.xml が届き、トップ・利用規約・プライバシーポリシーの3ページを載せる',
+    `sitemap.xml が届き、トップ・利用規約・プライバシーポリシーと、ホテルのページ ${HOTELS.length}件を載せる`,
     siteMap.status === 200 &&
-      JSON.stringify(siteLocs) === JSON.stringify([SITE_URL, `${SITE_URL}terms`, `${SITE_URL}privacy`]),
+      JSON.stringify(siteLocs) === JSON.stringify([SITE_URL, `${SITE_URL}terms`, `${SITE_URL}privacy`, ...HOTELS.map((h) => `${SITE_URL}hotels/${h.slug}`)]),
     siteLocs.join(' '),
   );
   check('特商法の表記（/law）は一覧に載せない', !siteLocs.some((l) => l.endsWith('/law')));

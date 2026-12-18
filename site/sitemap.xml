@@ -17,4 +17,9 @@
   <url>
     <loc>https://kurumayosenavi.com/privacy</loc>
   </url>
+  <!-- hotels:start（tools/build-hotel-pages.mjs が書く） -->
+  <url>
+    <loc>https://kurumayosenavi.com/hotels/urayasu-brighton-hotel</loc>
+  </url>
+  <!-- hotels:end -->
 </urlset>

@@ -1,0 +1,336 @@
+/* =============================================================================
+   ホテルごとのページ（/hotels/…）の見た目（2026-12-18）
+
+   ページは tools/build-hotel-pages.mjs が作る。色・書体・カーソル・頭と足もと・表は
+   規約類と同じ legal.css のものを使い、ここにはこのページだけのものを書く。
+
+   運転の合間に開くページなので、答え（どの階に着けるか）を最初に大きく出す。
+   色の意味は2つだけ。緑＝車を着ける場所、白と灰＝着けない場所。
+   ============================================================================= */
+
+.ht-top {
+  padding: 18px var(--gutter) clamp(32px, 6vw, 56px);
+  background: var(--paper);
+  border-bottom: 3px dashed var(--mint);
+}
+/* 上の段と本文の左端をそろえる */
+.ht-top > * {
+  width: min(48rem, 100%);
+  margin-inline: auto;
+}
+.ht-body {
+  width: min(48rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.ht-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.ht-crumbs li + li::before {
+  content: '›';
+  margin-right: 8px;
+}
+.ht-crumbs a {
+  text-underline-offset: 4px;
+}
+
+.ht-place {
+  margin: clamp(22px, 5vw, 44px) auto 0;
+  color: var(--green);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+}
+.ht-top h1 {
+  margin-block: 2px 0;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: clamp(25px, 5.6vw, 42px);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------------------
+   答え（どの階に着けるか）
+   --------------------------------------------------------------------------- */
+
+.ht-answer {
+  display: grid;
+  gap: 22px clamp(24px, 4vw, 44px);
+  margin-top: clamp(20px, 4vw, 32px);
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 18px 50px -24px rgba(11, 25, 47, 0.35);
+}
+@media (min-width: 760px) {
+  .ht-answer {
+    grid-template-columns: 1fr 1.05fr;
+    align-items: center;
+  }
+}
+.ht-answer h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: clamp(23px, 5vw, 32px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.ht-answer p {
+  margin: 0;
+}
+
+.ht-levels {
+  margin: 0;
+}
+.ht-levels__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ht-levels figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.ht-ground {
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.ht-road,
+.ht-road-line {
+  fill: none;
+  stroke-linejoin: round;
+}
+.ht-road {
+  stroke: var(--navy);
+  stroke-width: 18;
+}
+.ht-road-line {
+  stroke: var(--white);
+  stroke-width: 2;
+  stroke-dasharray: 11 9;
+}
+.ht-floor {
+  fill: #eef1ec;
+  stroke: #c3ccc0;
+  stroke-width: 1.5;
+}
+.ht-floor--go {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.ht-floor__no {
+  fill: var(--muted);
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 40px;
+}
+.ht-floor__name {
+  fill: var(--muted);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 20.5px;
+  letter-spacing: 0.02em;
+}
+.ht-floor__no--go,
+.ht-floor__name--go {
+  fill: var(--white);
+}
+.ht-pin {
+  fill: var(--amber);
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+.ht-pin__hole {
+  fill: var(--white);
+}
+
+/* ---------------------------------------------------------------------------
+   本文
+   --------------------------------------------------------------------------- */
+
+/* 「語のまとまりで折り返す」（legal.css の auto-phrase）は見出しには合うが、続く文では
+   狭い画面の右端が凸凹になる。文はふつうに詰めて折り返す */
+.ht-body p,
+.ht-body li,
+.ht-body td {
+  word-break: normal;
+  line-break: strict;
+  /* 最後の行に「す。」だけが残るのを防ぐ（対応するブラウザのみ） */
+  text-wrap: pretty;
+}
+.ht-body > section {
+  margin-top: clamp(44px, 8vw, 68px);
+}
+.ht-body h2 {
+  margin: 0 0 18px;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: clamp(20px, 4vw, 25px);
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+}
+
+/* 順に進む手順なので、番号を付ける。番号どうしは道路の破線でつなぐ */
+.ht-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.ht-steps li {
+  position: relative;
+  padding: 0 0 26px 58px;
+  counter-increment: step;
+}
+.ht-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.ht-steps li:last-child::before {
+  background: var(--green);
+}
+.ht-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 40px;
+  bottom: 4px;
+  border-left: 2px dashed #a9b4a6;
+}
+.ht-steps h3 {
+  margin: 0;
+  padding-top: 3px;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.ht-steps p {
+  margin: 4px 0 0;
+}
+
+.ht-quote {
+  margin-top: 4px;
+  padding: 18px 22px 20px;
+  border-radius: 14px;
+  background: var(--mint);
+}
+.ht-quote__label {
+  margin: 0;
+  color: var(--green-deep);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.ht-quote blockquote {
+  margin: 4px 0 0;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.75;
+}
+.ht-quote blockquote p {
+  margin: 0;
+}
+
+.ht-body .lg-table {
+  margin: 0;
+}
+.ht-source {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.ht-source a,
+.ht-notes a {
+  text-underline-offset: 4px;
+}
+
+/* アプリへの案内。足もとと同じ濃紺 */
+.ht-app {
+  padding: clamp(26px, 5vw, 42px) clamp(22px, 5vw, 44px);
+  border-radius: 20px;
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.9);
+}
+.ht-app h2 {
+  margin-bottom: 10px;
+  color: var(--white);
+}
+.ht-app p {
+  margin: 0;
+}
+.ht-app__button {
+  margin-top: 22px;
+  padding: 9px 9px 9px clamp(16px, 5vw, 24px);
+  font-size: clamp(14.5px, 4.2vw, 16px);
+}
+.ht-app__button .lg-pill__arrow {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.ht-app .ht-app__note {
+  margin-top: 16px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.ht-notes ul {
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: 15px;
+  line-height: 1.9;
+}
+.ht-notes li {
+  margin: 0.5em 0;
+}
+.ht-notes li::marker {
+  color: var(--green);
+}
+
+@media print {
+  .ht-crumbs,
+  .ht-app {
+    display: none;
+  }
+  .ht-top {
+    padding: 0 0 12px;
+    background: none;
+  }
+  .ht-answer {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+}

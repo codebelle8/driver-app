@@ -258,7 +258,13 @@ kurumayosenavi.com へ転送している（Vercel の Domains で 308。中の�
   * 検査: `node tools/test-site-legal.mjs`（63件。元の文が一文も欠けずに載っているか、
     字の間に余計な空白が無いか、4つの幅で崩れないか、リンク）
 
-配り直し:
+## ホテルごとのページ
+
+2026-12-18 に足した（`docs/19-seo.md` の7）。`hotels/*.html` は `node tools/build-hotel-pages.mjs` が作る。
+**手で直さない。** 中身は `tools/lib/site-hotels.mjs` と管理画面、見た目は `hotel.css`。
+検査: `node tools/test-site-hotels.mjs`
+
+## 配り直し
 
     cd site
     npx vercel --prod --yes --scope aprofessional0575-4639s-projects
