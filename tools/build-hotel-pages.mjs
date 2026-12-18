@@ -124,6 +124,25 @@ function undergroundSvg({ left, right, building, stop }) {
       </svg>`;
 }
 
+/**
+ * 入口は1つで、昼は地下、夜は1階に着ける。通りから1階へ、途中からスロープで地下へ分かれる断面の図。
+ * これも地図ではない（道の形・向き・距離は表さない）。
+ */
+function dayNightSvg({ road, night, day }) {
+  const box = (y, time, label) => `<rect class="ht-floor ht-floor--go" x="120" y="${y}" width="268" height="72" rx="10"/>
+        <text class="ht-time" x="136" y="${y + 49}">${time}</text>
+        <text class="ht-floor__name ht-floor__name--go" x="184" y="${y + 43}">${esc(label)}</text>
+        ${pin(346, y + 17)}`;
+  return `<svg class="ht-figure__svg" viewBox="0 0 400 186" aria-hidden="true" focusable="false">
+        <path class="ht-ground" d="M0 84H400"/>
+        <text class="ht-road-name" x="4" y="54">${esc(road)}</text>
+        <path class="ht-road" d="M0 75H124M10 75C62 75 44 150 96 150H124"/>
+        <path class="ht-road-line" d="M0 75H110M24 77C60 86 46 150 96 150H110"/>
+        ${box(12, '夜', night)}
+        ${box(102, '昼', day)}
+      </svg>`;
+}
+
 /** 図と、図の下に添える断り。`stops` は、アプリへの案内で目印を何と呼ぶか（2つ以上のとき） */
 function figure(def) {
   if (def.frontBack)
@@ -137,6 +156,11 @@ function figure(def) {
       svg: undergroundSvg(def.underground),
       caption: '2か所の入口から、地下の車寄せへ下りることを表した図です。道の形や向き、距離は表していません。',
       stops: '2か所の入口',
+    };
+  if (def.dayNight)
+    return {
+      svg: dayNightSvg(def.dayNight),
+      caption: '昼と夜で、着ける階が変わることを表した図です。道の形や向き、距離は表していません。',
     };
   return { svg: levelsSvg(def.levels), caption: '階のちがいを表した図です。道の形や向きは表していません。' };
 }
@@ -168,7 +192,9 @@ function quoteHtml(def, entries) {
     const at = def.entrances?.find((x) => x.code === e.code);
     return at ? `        <p class="ht-quote__entry">${esc(`${at.code} ${at.name}`)}</p>\n` : '';
   };
-  return `<div class="ht-quote${def.entrances ? ' ht-quote--long' : ''}">
+  /* ひとことの文は大きく、道順のような長い文は本文と同じ大きさで */
+  const long = def.entrances || entries.some((e) => e.approach_text.length > 60);
+  return `<div class="ht-quote${long ? ' ht-quote--long' : ''}">
         <p class="ht-quote__label">アプリに載せている案内</p>
 ${entries.map((e) => `${label(e)}        <blockquote>${lines(e.approach_text).map((l) => `<p>${esc(l)}</p>`).join('')}</blockquote>`).join('\n')}
       </div>`;
@@ -181,7 +207,8 @@ ${entries.map((e) => `${label(e)}        <blockquote>${lines(e.approach_text).ma
 function page(def, f) {
   const path = `/hotels/${def.slug}`;
   const url = `${SITE_URL}${path}`;
-  const heading = `${f.name}の車寄せ`;
+  const name = def.name ?? f.name;
+  const heading = `${name}の車寄せ`;
   const title = `${heading}｜${def.titleTail}｜車寄せナビ`;
   const { region, locality, street, postal } = def.address;
   const updated = f.entries.map((e) => jstDay(e.updated_at)).sort().at(-1);
@@ -214,7 +241,7 @@ function page(def, f) {
         about: {
           '@type': 'Hotel',
           name: def.officialName,
-          alternateName: f.name_en ? [f.name, f.name_en] : [f.name],
+          alternateName: [name, f.name_en].filter((n) => n && (n !== def.officialName || !f.name_en)),
           url: def.officialUrl,
           address: {
             '@type': 'PostalAddress',
@@ -320,7 +347,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 ${facts.map(([k, v]) => `          <tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('\n')}
         </tbody>
       </table></div>
-      <p class="ht-source">${esc(jaDate(def.checkedOn))}に、ホテルの公式サイト（${def.sources.map(([label, href]) => `<a href="${esc(href)}" rel="noopener">${esc(label)}</a>`).join('・')}）で確かめた内容です。</p>
+      <p class="ht-source">${esc(jaDate(def.checkedOn))}に、${esc(def.sourcesFrom ?? 'ホテルの公式サイト')}（${def.sources.map(([label, href]) => `<a href="${esc(href)}" rel="noopener">${esc(label)}</a>`).join('・')}）で確かめた内容です。</p>
     </section>
 
     <section class="ht-app" aria-labelledby="app">
@@ -328,7 +355,7 @@ ${facts.map(([k, v]) => `          <tr><th scope="row">${esc(k)}</th><td>${esc(v
       <p>${
         f.entries.length > 1
           ? `${fig.stops}に、それぞれ地図の目印を立てています。行きたいほうを選んで「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。`
-          : '車を着ける場所に、地図の目印を立てています。「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。'
+          : `${esc(def.pinAt ?? '車を着ける場所')}に、地図の目印を立てています。「経路」を押すと、その位置を目的地にして、いつもの地図アプリが開きます。`
       }インストールは要りません。</p>
       <a class="lg-pill ht-app__button" href="${APP_URL}facility/${f.id}">アプリで車寄せを見る<span class="lg-pill__arrow" aria-hidden="true"></span></a>
       <p class="ht-app__note">ご利用には会員登録が必要です。${f.others > 0 ? `${esc(locality)}のホテルは、このほかに${f.others}件を載せています。` : ''}</p>
@@ -403,7 +430,7 @@ for (const def of HOTELS) {
   }
   /* 区は公式サイトの住所で数える（管理画面の区が違っていることがある） */
   const others = rows.filter((x) => x.city === def.address.locality && x.code !== row.code).length;
-  pages.push({ def, name: row.name, html: page(def, { ...row, entries, others }) });
+  pages.push({ def, name: def.name ?? row.name, html: page(def, { ...row, entries, others }) });
 }
 if (problems.length) {
   console.error(problems.join('\n'));

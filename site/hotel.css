@@ -165,6 +165,13 @@
   font-weight: 700;
   font-size: 20.5px;
 }
+/* 昼と夜で着ける階が変わる図 */
+.ht-time {
+  fill: var(--white);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 36px;
+}
 /* 建物の手前と奥の図 */
 .ht-floor__sub,
 .ht-street__name {

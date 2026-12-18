@@ -66,6 +66,7 @@ try {
     console.log(`--- ${def.officialName}（${path}） ---`);
     check('公開中のホテル', f?.status === 'published' && f.categories?.name === 'ホテル', `${f?.status} ${f?.categories?.name}`);
     if (!f) continue;
+    const name = def.name ?? f.name; /* ページでの名前。公式と違うときだけ def.name */
 
     const res = await fetch(`${BASE}${path}`);
     const html = await res.text();
@@ -84,11 +85,11 @@ try {
 
     /* 中身 */
     const title = await page.title();
-    check('題に、ホテルの名前と「車寄せ」', title.startsWith(`${f.name}の車寄せ｜`) && title.endsWith('｜車寄せナビ'), title);
+    check('題に、ホテルの名前と「車寄せ」', title.startsWith(`${name}の車寄せ｜`) && title.endsWith('｜車寄せナビ'), title);
     check('題が長すぎない（40字まで）', title.length <= 40, `${title.length}字`);
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
-    check('説明に、ホテルの名前・車寄せ・地域。120字まで', desc.includes(f.name) && desc.includes('車寄せ') && desc.includes(def.address.locality) && desc.length <= 120, `${desc.length}字 ${desc}`);
-    check('大きな見出しは1つで、ホテルの車寄せ', (await page.locator('h1').count()) === 1 && (await page.locator('h1').innerText()).replace(/\s/g, '') === `${f.name}の車寄せ`.replace(/\s/g, ''));
+    check('説明に、ホテルの名前・車寄せ・地域。120字まで', desc.includes(name) && desc.includes('車寄せ') && desc.includes(def.address.locality) && desc.length <= 120, `${desc.length}字 ${desc}`);
+    check('大きな見出しは1つで、ホテルの車寄せ', (await page.locator('h1').count()) === 1 && (await page.locator('h1').innerText()).replace(/\s/g, '') === `${name}の車寄せ`.replace(/\s/g, ''));
     check('答えを最初に出す', text.includes(def.answer));
     const entries = f.entry_points.filter((e) => e.is_active).sort((a, b) => a.sort_order - b.sort_order);
     const quotes = await page.locator('.ht-quote blockquote').evaluateAll((els) => els.map((b) => [...b.querySelectorAll('p')].map((p) => p.textContent).join('\n')));
