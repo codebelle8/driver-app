@@ -1039,7 +1039,7 @@ cancel の合図にも対応した。display:none をやめ、画面の外へ置
     * 住所が「有明三丁目」まで（公式は 有明3-7-11）。郵便番号の欄が空（135-0063）。よみがなの欄が漢字
   * 確かめたこと（手元）：`test-site-hotels` 169 / 0、`test-seo` 62 / 0、`test-site` 225 / 0
 
-**公開はまだ。** kara さんのご指示で公開する。
+**2026-12-19 に公開した。** 本番で `test-site-hotels` 169 / 0、`test-seo` 67 / 0。
 
 関連: `tools/lib/site-hotels.mjs`, `tools/build-hotel-pages.mjs`, `site/hotel.css`
 
